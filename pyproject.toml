@@ -1,6 +1,6 @@
 [project]
 name = "speak-mcp"
-version = "0.3.1"
+version = "0.4.0"
 description = "MCP server that lets a coding agent speak out loud, offline, with Kyutai Pocket TTS."
 readme = "README.md"
 requires-python = ">=3.10"

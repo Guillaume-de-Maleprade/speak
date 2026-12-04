@@ -42,7 +42,28 @@ Options, as environment variables:
 
 ## Turn it off
 
-The voice can get in the way: in a meeting, on a call, or when you just want quiet. Disable the plugin from a terminal:
+The voice can get in the way: in a meeting, on a call, or when you just want quiet. Two ways to silence it:
+
+| | Mute | Disable the plugin |
+| --- | --- | --- |
+| How | `/speak:mute`, or ask the agent to be quiet | `claude plugin disable speak@speak` |
+| Takes effect | At once, in every running session | After you restart the session |
+| Undo | `/speak:unmute` | `claude plugin enable speak@speak` |
+| Use it for | A meeting, a call, a quiet hour | Removing the voice for good |
+
+### Mute
+
+`/speak:mute` and `/speak:unmute` write `%USERPROFILE%\.speak\config.json`, which the server reads on every call. You can also edit it by hand:
+
+```json
+{ "muted": true }
+```
+
+A sentence already queued when you mute is dropped too. A missing or broken file means not muted. While muted, the agent keeps working and replies in text only.
+
+### Disable the plugin
+
+This stops the MCP server itself. From a terminal:
 
 ```bat
 claude plugin disable speak@speak
