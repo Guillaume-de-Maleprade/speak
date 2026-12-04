@@ -15,6 +15,9 @@ Environment:
     SPEAK_DELAY_S  seconds between a call and the start of its playback, so the reply
                    written right after the call is on screen when the voice starts
                    (default: 2; 0 to play as soon as the audio is ready)
+
+Config file: ~/.speak/config.json, read on every call so edits apply at once.
+    {"muted": true}  skip playback in every session (see mute.py)
 """
 
 from __future__ import annotations
@@ -34,6 +37,8 @@ from dataclasses import dataclass, field
 from typing import Literal, get_args
 
 from mcp.server.mcpserver import MCPServer
+
+from speak_mcp.mute import is_muted
 
 log = logging.getLogger("speak_mcp")
 
@@ -112,6 +117,8 @@ class Speaker:
                     remaining = job.submitted + DELAY_S - time.monotonic()
                     if remaining > 0:
                         time.sleep(remaining)
+                    if is_muted():  # muted while this job waited in the queue
+                        continue
                     with playback:
                         winsound.PlaySound(wav, winsound.SND_MEMORY)
             except Exception as exc:  # report to the caller, keep the worker alive
@@ -223,6 +230,8 @@ async def speak(text: str, lang: Lang | None = None, wait: bool = False) -> str:
     text = " ".join(text.split())
     if not text:
         return "Nothing to say: text is empty."
+    if is_muted():
+        return "Muted by the user: nothing played. Keep replying in text only."
     lang = lang or DEFAULT_LANG
     if lang not in POCKET_LANGUAGE:
         return f"Unsupported language {lang!r}. Use one of: {', '.join(get_args(Lang))}."
